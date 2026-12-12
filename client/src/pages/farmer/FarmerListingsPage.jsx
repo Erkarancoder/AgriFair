@@ -413,6 +413,7 @@ export default function FarmerListingsPage() {
       console.error('[FarmerListingsPage] Submit failed:', err);
       setFormError(err.message || 'Failed to save product listing. Please try again.');
     } finally {
+      setUploadingImage(false);
       setFormSubmitting(false);
     }
   };

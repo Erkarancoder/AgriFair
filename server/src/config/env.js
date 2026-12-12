@@ -28,7 +28,10 @@ const config = {
     isConfigured: Boolean(
       process.env.CLOUDINARY_CLOUD_NAME &&
       process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
+      process.env.CLOUDINARY_API_SECRET &&
+      !process.env.CLOUDINARY_CLOUD_NAME.startsWith('your_') &&
+      !process.env.CLOUDINARY_API_KEY.startsWith('your_') &&
+      !process.env.CLOUDINARY_API_SECRET.startsWith('your_')
     )
   },
   razorpay: {
