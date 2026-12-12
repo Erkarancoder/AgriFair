@@ -11,6 +11,9 @@ const path = require('path');
 
 const app = express();
 
+// Trust proxy on Render / cloud reverse proxies (needed for secure cookies & rate-limiting)
+app.set('trust proxy', 1);
+
 // Security middleware (allow cross-origin images for product listings)
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
@@ -19,12 +22,18 @@ app.use(helmet({
 // Serve static uploads directory for local product images
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// Dynamic CORS to allow any local development port (5173, 5174, 5177, etc.) and configured CLIENT_URL
+// Dynamic CORS to allow local dev ports, configured CLIENT_URL(s), and Vercel deployments
+const allowedClientUrls = (config.clientUrl || '')
+  .split(',')
+  .map((url) => url.trim())
+  .filter(Boolean);
+
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
     const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-    if (isLocal || origin === config.clientUrl) {
+    const isVercel = /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(origin);
+    if (isLocal || isVercel || allowedClientUrls.includes(origin)) {
       return callback(null, true);
     }
     return callback(new Error(`CORS blocked origin: ${origin}`));

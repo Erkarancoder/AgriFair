@@ -25,8 +25,8 @@ import {
 } from 'lucide-react';
 
 // ── URLs for each module (update these to match your running dev servers) ──
-const AGRIFAIR_URL = 'http://localhost:5175';
-const JALRAKSHAK_URL = 'http://localhost:5174';
+const AGRIFAIR_URL = import.meta.env.VITE_AGRIFAIR_URL || 'http://localhost:5175';
+const JALRAKSHAK_URL = import.meta.env.VITE_JALRAKSHAK_URL || 'http://localhost:5174';
 
 // ── Web Speech API voice helper (Hindi) ──────────────────────────────────────
 function speak(text) {

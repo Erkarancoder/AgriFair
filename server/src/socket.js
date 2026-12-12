@@ -12,7 +12,16 @@ let io = null;
 const initSocket = (httpServer) => {
   io = new Server(httpServer, {
     cors: {
-      origin: [config.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173', '*'],
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+        const isVercel = /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(origin);
+        const allowed = (config.clientUrl || '').split(',').map((u) => u.trim()).filter(Boolean);
+        if (isLocal || isVercel || allowed.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(null, true);
+      },
       credentials: true
     },
     pingTimeout: 30000,
